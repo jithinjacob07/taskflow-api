@@ -13,7 +13,9 @@ WORKDIR /app
 RUN useradd --create-home --uid 10001 appuser
 COPY --from=builder /wheels /wheels
 RUN pip install --no-cache-dir /wheels/* && rm -rf /wheels
-COPY app ./app
+# appuser must own /app so the default SQLite file can be created when no DATABASE_URL is set
+COPY --chown=appuser:appuser app ./app
+RUN chown appuser:appuser /app
 USER appuser
 
 EXPOSE 8000
